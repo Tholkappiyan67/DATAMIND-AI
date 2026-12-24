@@ -23,3 +23,18 @@ class EmptyDatasetError(DataMindError):
 
 class DatasetLoadError(DataMindError):
     """The file is corrupted or could not be parsed."""
+
+
+class UnsafeSQLError(DataMindError):
+    """The SQL violates the read-only, single-table policy."""
+
+
+class SQLExecutionError(DataMindError):
+    """DuckDB rejected or could not complete the query."""
+    
+class LLMUnavailableError(DataMindError):
+    """The local LLM server cannot be reached or returned an error."""
+
+
+class InvalidModelOutputError(DataMindError):
+    """The model returned a tool call that cannot be parsed."""

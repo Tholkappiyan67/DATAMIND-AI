@@ -16,6 +16,7 @@ EXPECTED_TOOLS = {
     "detect_outliers",
     "aggregate_data",
     "group_by_analysis",
+    "execute_sql"
 }
 
 
@@ -23,7 +24,7 @@ def _frame() -> pd.DataFrame:
     return pd.DataFrame({"product": ["A", "B", "A"], "sales": [10.0, 20.0, 30.0]})
 
 
-def test_registry_exposes_all_eleven_tools():
+def test_registry_exposes_all_twelve_tools():
     assert set(build_default_registry().names()) == EXPECTED_TOOLS
 
 

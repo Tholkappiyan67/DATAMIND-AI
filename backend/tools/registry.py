@@ -7,7 +7,7 @@ from typing import Any
 import pandas as pd
 from pydantic import ValidationError
 
-from backend.tools import dataset_tools, statistical_tools
+from backend.tools import dataset_tools, sql_tools, statistical_tools
 from backend.tools.base import NoInput, ToolInput, ToolInputError, ToolResult
 from backend.utils.logger import get_logger
 
@@ -147,6 +147,13 @@ def build_default_registry() -> ToolRegistry:
             "Group rows by one column, aggregate another, and return the top groups.",
             statistical_tools.GroupByInput,
             statistical_tools.group_by_analysis,
+        ),
+                ToolSpec(
+            "execute_sql",
+            "Run one read-only SELECT query against the table named dataset. "
+            "No joins, subqueries, comments or multiple statements.",
+            sql_tools.SQLInput,
+            sql_tools.execute_sql,
         ),
     )
     for spec in specs:
