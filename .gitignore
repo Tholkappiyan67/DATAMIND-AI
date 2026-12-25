@@ -1,18 +1,13 @@
-# Python
 __pycache__/
 *.pyc
 .venv/
-
-# Secrets
+.pytest_cache/
+.ruff_cache/
 .env
-
-# Data (sample data is committed separately)
 data/uploads/
 data/processed/
 *.db
 *.duckdb
-
-# Editor and OS
 .vscode/
 .DS_Store
 Thumbs.db

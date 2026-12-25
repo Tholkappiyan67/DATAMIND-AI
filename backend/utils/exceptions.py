@@ -38,3 +38,14 @@ class LLMUnavailableError(DataMindError):
 
 class InvalidModelOutputError(DataMindError):
     """The model returned a tool call that cannot be parsed."""
+    
+class DatasetNotFoundError(DataMindError):
+    """The dataset does not exist or does not belong to this session."""
+
+
+class DuplicateDatasetError(DataMindError):
+    """The same file bytes were already uploaded in this session."""
+
+
+class DatasetLimitError(DataMindError):
+    """The session has reached its maximum number of datasets."""
