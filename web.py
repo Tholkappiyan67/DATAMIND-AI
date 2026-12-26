@@ -5,6 +5,8 @@ from pathlib import Path
 from fastapi.staticfiles import StaticFiles
 
 from backend.main import app
+from backend.routes import analysis
 
+app.include_router(analysis.router)
 # Mounted last, so the API routes are matched first
 app.mount("/", StaticFiles(directory=Path(__file__).parent / "frontend" / "web", html=True))

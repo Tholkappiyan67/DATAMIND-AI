@@ -28,6 +28,7 @@ tailwind.config = { darkMode: 'class', theme: { extend: {
     <button class="nav" data-view="overview">Overview</button>
     <button class="nav" data-view="analyst">AI Analyst</button>
     <button class="nav" data-view="datasets">Datasets</button>
+    <button class="nav" data-view="charts">Visualizations</button>
     <div class="md:mt-auto text-xs text-mute" id="health">Checking model…</div>
     <button id="theme" class="ghost">Light / dark</button>
   </aside>
@@ -51,6 +52,7 @@ tailwind.config = { darkMode: 'class', theme: { extend: {
 
     <section id="overview" class="space-y-4"></section>
 
+    <section id="charts" class="space-y-4" hidden></section>
     <section id="analyst" class="space-y-4">
       <div id="chips" class="flex flex-wrap gap-2"></div>
       <div id="log" class="space-y-4" aria-live="polite"></div>
@@ -61,6 +63,8 @@ tailwind.config = { darkMode: 'class', theme: { extend: {
     </section>
   </main>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/plotly.js/2.35.2/plotly.min.js"></script>
 <script src="app.js"></script>
+<script src="charts.js"></script>
 </body>
 </html>
