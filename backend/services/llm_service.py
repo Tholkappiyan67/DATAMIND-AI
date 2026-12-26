@@ -53,6 +53,7 @@ class OllamaClient:
             "messages": messages,
             "tools": tools,
             "stream": False,
+            "keep_alive": "30m",
             "options": {"temperature": 0},
         }
         try:

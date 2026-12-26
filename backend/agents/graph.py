@@ -12,7 +12,7 @@ import pandas as pd
 from langgraph.graph import END, StateGraph
 
 from backend.agents.prompts import SYSTEM_PROMPT
-from backend.agents.router import fallback_plan
+from backend.agents.router import fallback_plan, quick_plan
 from backend.agents.state import AgentState
 from backend.agents.tool_calling import build_ollama_tools, parse_tool_calls
 from backend.config import settings
@@ -44,6 +44,7 @@ def build_agent_graph(
     registry: ToolRegistry,
     llm: Any,
     max_tool_calls: int,
+    fast: bool = False,
 ):
     """Compile the workflow. Dependencies are passed in, so tests can supply fakes."""
     tools = build_ollama_tools(registry)
@@ -51,6 +52,11 @@ def build_agent_graph(
     def plan(state: AgentState) -> dict[str, Any]:
         if state["fallback_used"]:
             return {"pending_calls": []}
+        if fast and state["step_count"] == 0:
+            quick = quick_plan(state["question"], frame)
+            if quick:
+                note = "Answered by keyword rules, without the model."
+                return {"pending_calls": quick, "notes": [note]}
         try:
             response = llm.chat(state["messages"], tools)
             calls = parse_tool_calls(response)
@@ -94,6 +100,9 @@ def build_agent_graph(
         return "act" if state["pending_calls"] else "finalize"
 
     def after_act(state: AgentState) -> str:
+        succeeded = all(step["status"] == "ok" for step in state["steps"])
+        if fast and succeeded:
+            return "finalize"
         if state["fallback_used"] or state["step_count"] >= max_tool_calls:
             return "finalize"
         return "plan"
@@ -115,6 +124,7 @@ def answer_question(
     llm: Any = None,
     registry: ToolRegistry | None = None,
     max_tool_calls: int | None = None,
+    fast: bool = False,
 ) -> AgentAnswer:
     """Run the agent on one question and return the answer with its execution steps."""
     cleaned = question.strip()
@@ -127,6 +137,7 @@ def answer_question(
         registry or build_default_registry(),
         llm or OllamaClient(),
         limit,
+        fast,
     )
     final = graph.invoke({
         "question": cleaned,

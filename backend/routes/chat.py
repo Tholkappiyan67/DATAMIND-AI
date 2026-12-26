@@ -17,7 +17,7 @@ def chat(
     llm: LLMDep,
 ) -> ChatResponse:
     stored = manager.get(session_id, body.dataset_id)
-    result = answer_question(body.question, stored.frame, llm=llm)
+    result = answer_question(body.question, stored.frame, llm=llm, fast=True)
     return ChatResponse(
         answer=result.answer,
         steps=[ChatStep(**step) for step in result.steps],

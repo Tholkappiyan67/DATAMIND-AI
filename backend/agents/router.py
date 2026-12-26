@@ -58,3 +58,25 @@ def _mentioned_columns(lowered_question: str, frame: pd.DataFrame) -> list[str]:
 
 def _call(name: str, **arguments: object) -> ToolCallRequest:
     return ToolCallRequest(name=name, arguments=arguments)
+
+def quick_plan(question: str, frame: pd.DataFrame) -> list[ToolCallRequest]:
+    """Use keyword rules before the model, but only for simple, unfiltered questions."""
+    text = question.lower().strip(" ?.!")
+    text = re.sub(r"\b(in|of) (the|this) (dataset|data|file)\b", "", text).strip()
+    plan = fallback_plan(text, frame)
+    if not plan or plan[0].name == "correlation_analysis":
+        return plan
+    # Filters, rankings, trends and multi-part questions need more than a keyword rule
+    complex_words = (
+        r"\b(where|only|above|below|over|under|than|between|excluding|except|for|in|"
+        r"not|without|and|lowest|least|top|monthly|trend)\b"
+    )
+    if re.search(complex_words, text):
+        return []
+    simple_count = (
+        r"how many (rows|records|columns)"
+        r"( are there| are available| does (it|the dataset) have)?"
+    )
+    if plan[0].name == "get_dataset_info" and not re.fullmatch(simple_count, text):
+        return []
+    return plan
